@@ -1,21 +1,31 @@
-<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    {% for pair in pairs %}
-    {% if pair.available %}
-    <span class="badge text-bg-secondary" title="Fetched {{ pair.fetched_at|date:'Y-m-d H:i:s T' }}"><i class="mdi mdi-check"></i> {{ pair.name }} &middot; {{ pair.node }}</span>
+{% comment %}
+NetScaler pairs as a compact card: name, current Primary, cache age and (Sync VIPs only, via `pair_rows`) the NetBox VM
+new records attach to. Refresh in the header.
+{% endcomment %}
+<div class="card mb-3">
+    <div class="card-header d-flex align-items-center">
+        <h5 class="card-title mb-0"><i class="mdi mdi-server-network"></i> NetScaler pairs</h5>
+        <form method="post" action="{% url 'plugins:netbox_netscaler:refresh' %}" class="ms-auto">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="mdi mdi-refresh"></i> Refresh</button>
+        </form>
+    </div>
+    {% if pairs %}
+    <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+        <thead><tr>
+            <th>Pair</th><th>Primary node</th>{% if pair_rows %}<th>New records attach to</th>{% endif %}<th>Fetched</th><th></th>
+        </tr></thead>
+        <tbody>
+        {% for row in pair_rows|default:pairs %}
+        {% if pair_rows %}{% with pair=row.0 target=row.1 %}{% include 'netbox_netscaler/inc/pair_row.html' %}{% endwith %}
+        {% else %}{% with pair=row %}{% include 'netbox_netscaler/inc/pair_row.html' %}{% endwith %}{% endif %}
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
     {% else %}
-    <span class="badge text-bg-warning" title="{{ pair.error }}"><i class="mdi mdi-alert"></i> {{ pair.name }} unavailable</span>
+    <div class="card-body text-muted">No NetScaler pairs configured (PLUGINS_CONFIG["netbox_netscaler"]["pairs"]).</div>
     {% endif %}
-    {% empty %}
-    <span class="text-muted">No NetScaler pairs configured (PLUGINS_CONFIG["netbox_netscaler"]["pairs"]).</span>
-    {% endfor %}
-    <form method="post" action="{% url 'plugins:netbox_netscaler:refresh' %}" class="ms-auto">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="mdi mdi-refresh"></i> Refresh</button>
-    </form>
 </div>
-{% for pair in pairs %}{% if not pair.available %}
-<div class="alert alert-warning py-2"><i class="mdi mdi-alert"></i> {{ pair.error }}</div>
-{% elif pair.warning %}
-<div class="alert alert-info py-2"><i class="mdi mdi-information-outline"></i> {{ pair.name }}: {{ pair.warning }}</div>
-{% endif %}{% endfor %}

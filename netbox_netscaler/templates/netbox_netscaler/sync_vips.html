@@ -7,11 +7,10 @@
 <div class="row">
     <div class="col-12">
         {% include 'netbox_netscaler/_pairs.html' %}
-        <p class="text-muted small">
-            Compares live NetScaler VIPs with NetBox IPAM. Nothing changes until you tick rows and click <strong>Apply selected</strong>.
-            NetScaler itself is never changed. New and moved records attach to the current Primary's VM:
-            {% for name, t in targets.items %}<span class="badge text-bg-secondary">{{ name }} &rarr; {{ t.vm_name|default:"no NetBox VM" }}</span> {% endfor %}
-        </p>
+        <div class="alert alert-info d-flex gap-2 py-2">
+            <i class="mdi mdi-information-outline"></i>
+            <div>Compares live NetScaler VIPs with NetBox IPAM. Nothing changes until you tick rows and click <strong>Apply selected</strong>; NetScaler itself is never changed.</div>
+        </div>
         <form method="post">
             {% csrf_token %}
 

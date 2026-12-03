@@ -136,6 +136,7 @@ class SyncVipsView(LoginRequiredMixin, PermissionRequiredMixin, View):
 
         inventories = get_inventories()
         plan = build_plan(inventories)
+        targets = load_targets(inventories)
         ids = {i for c in plan.updates for i in (c.fields.get("interface_id") or ()) if i}
         names = {
             i.pk: f"{i.virtual_machine.name} / {i.name}"
@@ -152,7 +153,8 @@ class SyncVipsView(LoginRequiredMixin, PermissionRequiredMixin, View):
             {
                 "pairs": inventories,
                 "plan": plan,
-                "targets": load_targets(inventories),
+                "targets": targets,
+                "pair_rows": [(inv, targets.get(inv.name)) for inv in inventories],
                 "can_add": request.user.has_perm("ipam.add_ipaddress"),
                 "can_change": request.user.has_perm("ipam.change_ipaddress"),
             },

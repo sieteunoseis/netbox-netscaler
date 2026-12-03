@@ -1,0 +1,14 @@
+<tr>
+    <td><strong>{{ pair.name }}</strong></td>
+    <td>{% if pair.available %}<code>{{ pair.node }}</code>{% else %}<span class="text-muted">&mdash;</span>{% endif %}</td>
+    {% if pair_rows %}<td>{% if target.vm_name %}{{ target.vm_name }}{% if not target.interface_id %} <span class="badge text-bg-warning">no interface</span>{% endif %}{% else %}<span class="badge text-bg-warning">no NetBox VM</span>{% endif %}</td>{% endif %}
+    <td class="text-muted small">{% if pair.fetched_at %}{{ pair.fetched_at|timesince }} ago{% else %}&mdash;{% endif %}</td>
+    <td class="text-end">
+        {% if not pair.available %}<span class="badge text-bg-warning" title="{{ pair.error }}"><i class="mdi mdi-alert"></i> Unavailable</span>
+        {% elif pair.warning %}<span class="badge text-bg-info" title="{{ pair.warning }}"><i class="mdi mdi-information-outline"></i> Warning</span>
+        {% else %}<span class="badge text-bg-success"><i class="mdi mdi-check"></i> OK</span>{% endif %}
+    </td>
+</tr>
+{% if not pair.available or pair.warning %}
+<tr><td colspan="5" class="small {% if pair.available %}text-info{% else %}text-warning{% endif %} border-top-0 pt-0">{% if pair.available %}{{ pair.warning }}{% else %}{{ pair.error }}{% endif %}</td></tr>
+{% endif %}

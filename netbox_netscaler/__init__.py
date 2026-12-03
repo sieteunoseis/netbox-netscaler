@@ -7,7 +7,7 @@ on VirtualMachine and Device detail pages, plus a Stale VIPs report.
 
 from netbox.plugins import PluginConfig
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 
 class NetScalerConfig(PluginConfig):
@@ -20,7 +20,7 @@ class NetScalerConfig(PluginConfig):
     author = "Jeremy Worden"
     author_email = "jeremy.worden@gmail.com"
     base_url = "netscaler"
-    min_version = "4.7.5"
+    min_version = "4.7.6"
     max_version = "5.99"
     required_settings = []
     default_settings = {
